@@ -64,7 +64,7 @@ conformation can be shown on the original 3D stage.
 ## Quick start
 
 ```bash
-npm test                        # run the 447 unit tests
+npm test                        # run the 449 unit tests
 node demo/commands.js           # run a folding demo in the terminal
 node tools/browser-audit.js     # headless Chromium UI audit, needs Chrome and Node 22+
 ```
@@ -148,7 +148,7 @@ conformation ever seen by any replica is tracked throughout.
 
 ## Tests
 
-447 unit tests cover the RNG, vector math, the MJ matrix (symmetry, anchor
+449 unit tests cover the RNG, vector math, the MJ matrix (symmetry, anchor
 values, strongest pairs), sequence validation, bond angles and dihedrals,
 NeRF placement round trips, rotation matrices, Ramachandran regions, steric
 clashes, radius of gyration, PDB parsing and export (column layout, TER
@@ -157,7 +157,7 @@ type, occupancy-map integrity, Metropolis edge cases, option validation,
 simulated annealing, REMC exchange statistics, HP model behavior, the
 lattice to backbone pipeline, viewer security and accessibility markup, and
 a full fold to rebuild to analyze to export to reparse end to end run. The
-v2 lab suite adds 226 more tests: canonical SAW counts, self avoidance and
+v2 lab suite adds coverage for canonical SAW counts, self avoidance and
 unit step invariants under every lab move, energy translation, rotation,
 reversal and bound properties, exact enumeration against an independent
 brute force DFS, hand verified ground states, comparator determinism and

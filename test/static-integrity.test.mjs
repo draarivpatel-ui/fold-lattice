@@ -38,4 +38,9 @@ test('static accessibility and print integrity', () => {
   assert.match(printCss, /max-height:\s*none !important/, 'print keeps scrollable content unclipped');
   assert.match(printCss, /overflow:\s*visible !important/, 'print makes clipped overflow visible');
 
+  const readme = read('README.md');
+  assert.match(readme, /run the 449 unit tests/, 'quick-start test count matches the live suite');
+  assert.match(readme, /449 unit tests cover/, 'coverage prose count matches the live suite');
+  assert.doesNotMatch(readme, /447 unit tests|226 more tests/, 'stale test counts are absent');
+
 });

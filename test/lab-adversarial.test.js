@@ -443,9 +443,23 @@ test('sha256Hex output is always 64 lowercase hex', () => {
 // -----------------------------------------------------------------------
 // Canonical JSON and checksum edge cases
 // -----------------------------------------------------------------------
-test('canonicalize sorts keys at every nesting level', () => {
+test('canonicalize sorts keys at every nesting level and bounds hostile depth', () => {
   const out = L.canonicalize({ z: { b: 1, a: 2 }, a: [{ d: 4, c: 3 }] });
   assert.strictEqual(out, '{"a":[{"c":3,"d":4}],"z":{"a":2,"b":1}}');
+
+  const cyclic = {};
+  cyclic.self = cyclic;
+  assert.throws(() => L.canonicalize(cyclic), /too deeply nested/);
+
+  let nested = '0';
+  for (let i = 0; i < 5000; i++) nested = '{"a":' + nested + '}';
+  const hostile = {
+    checksum: '0'.repeat(64),
+    payload: JSON.parse(nested)
+  };
+  const verdict = L.verifyAuditReport(hostile);
+  assert.strictEqual(verdict.ok, false);
+  assert.match(verdict.reason, /too deeply nested/);
 });
 
 test('canonicalize maps undefined array slots to null like JSON', () => {

@@ -945,17 +945,23 @@ function sha256Hex(str) {
 // ---------------------------------------------------------------------------
 // Canonical JSON + checksummed audit reports
 // ---------------------------------------------------------------------------
-function canonicalize(value) {
+var CANONICAL_MAX_DEPTH = 64;
+
+function canonicalize(value, depth) {
+  var level = depth || 0;
+  if (level > CANONICAL_MAX_DEPTH) {
+    throw new TypeError('canonicalize: input is too deeply nested');
+  }
   if (value === null || typeof value !== 'object') {
     return JSON.stringify(value === undefined ? null : value);
   }
   if (Array.isArray(value)) {
-    return '[' + value.map(canonicalize).join(',') + ']';
+    return '[' + value.map(function (entry) { return canonicalize(entry, level + 1); }).join(',') + ']';
   }
   var keys = Object.keys(value).sort();
   var parts = [];
   for (var i = 0; i < keys.length; i++) {
-    parts.push(JSON.stringify(keys[i]) + ':' + canonicalize(value[keys[i]]));
+    parts.push(JSON.stringify(keys[i]) + ':' + canonicalize(value[keys[i]], level + 1));
   }
   return '{' + parts.join(',') + '}';
 }
@@ -1031,7 +1037,12 @@ function verifyAuditReport(report) {
       !report.payload || typeof report.payload !== 'object') {
     return { ok: false, reason: 'missing or malformed payload' };
   }
-  var actual = checksumPayload(report.payload);
+  var actual;
+  try {
+    actual = checksumPayload(report.payload);
+  } catch (err) {
+    return { ok: false, reason: err && err.message ? err.message : 'payload cannot be canonicalized' };
+  }
   if (actual !== report.checksum) {
     return { ok: false, reason: 'checksum mismatch', expected: report.checksum, actual: actual };
   }
