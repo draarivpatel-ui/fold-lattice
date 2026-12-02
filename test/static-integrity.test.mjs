@@ -43,4 +43,7 @@ test('static accessibility and print integrity', () => {
   assert.match(readme, /449 unit tests cover/, 'coverage prose count matches the live suite');
   assert.doesNotMatch(readme, /447 unit tests|226 more tests/, 'stale test counts are absent');
 
+  const browserAudit = read('tools/browser-audit.js');
+  assert.doesNotMatch(browserAudit, /\? t : false; var t;/, 'self-test browser probe returns its completion value');
+
 });

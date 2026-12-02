@@ -237,8 +237,8 @@ async function auditViewport(chromePort, vp, checks) {
     // --- self tests
     await cdp.evaluate('document.getElementById("selfTestBtn").click(); true', true);
     const stText = await waitFor(cdp,
-      'var t=document.getElementById("selfTestInfo").textContent;' +
-      '/self checks passed/.test(t) ? t : false; var t;', 15000, 'self test summary');
+      '(function(){var t=document.getElementById("selfTestInfo").textContent;' +
+      'return /self checks passed/.test(t) ? t : false;})()', 15000, 'self test summary');
     const stMatch = /(\d+)\/(\d+) self checks passed/.exec(stText);
     checks.push(['in page self tests all pass (' + stText + ')',
       !!stMatch && stMatch[1] === stMatch[2] && Number(stMatch[2]) >= 12]);

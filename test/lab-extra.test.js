@@ -504,4 +504,9 @@ test('lab-app.js calls showLatticeFold with coords sequence and energy', () => {
 test('package.json test script still points at node test', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.match(pkg.scripts.test, /node --test/);
+  assert.doesNotMatch(pkg.scripts.test, /node --test\s+test\/(?:\s|$)/, 'bare directory arguments are not portable across Node versions');
+  const files = fs.readdirSync(path.join(ROOT, 'test')).filter(name => /\.test\.(?:js|mjs|cjs)$/.test(name));
+  for (const file of files) {
+    assert.ok(pkg.scripts.test.includes('test/' + file), file + ' missing from npm test');
+  }
 });

@@ -4,7 +4,7 @@
   "description": "3D lattice protein folding with replica-exchange Monte Carlo, HP workbench algorithm comparator, exact enumeration, Ramachandran analysis and PDB export",
   "main": "src/fold.js",
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/adversarial.test.js test/batch6-hardening.test.mjs test/fold.test.js test/lab-adversarial.test.js test/lab-extra.test.js test/lab.test.js test/static-integrity.test.mjs"
   },
   "keywords": [
     "protein-folding",
