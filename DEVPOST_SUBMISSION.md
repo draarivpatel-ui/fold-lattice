@@ -42,7 +42,7 @@ The scientific core had to preserve self avoidance, occupancy consistency and ex
 - The workbench connects a visual folding run to algorithm comparison, exact ground states, mutation analysis and audit verification in one page.
 - Backbone reconstruction reproduces input torsions to machine precision and supports standard PDB export.
 - The comparator reports energy, contacts, H-H contacts, radius of gyration, end-to-end distance, wall time and optimality gap.
-- The documented local suite contains 449 unit tests covering numerical invariants, hostile inputs, accessibility, static security properties and end-to-end folding workflows.
+- The documented local suite contains 450 unit tests covering numerical invariants, hostile inputs, accessibility, static security properties and end-to-end folding workflows.
 
 ## What we learned
 
