@@ -47,8 +47,16 @@
   var selfTestBtn = $('selfTestBtn');
   var selfTestList = $('selfTestList');
   var selfTestInfo = $('selfTestInfo');
+  var judgeDemoBtn = $('judgeDemoBtn');
+  var judgeStatus = $('judgeStatus');
+  var judgeExact = $('judgeExact');
+  var judgeHeuristic = $('judgeHeuristic');
+  var judgeStructure = $('judgeStructure');
+  var judgeMutation = $('judgeMutation');
+  var judgeVerdict = $('judgeVerdict');
 
   var SVGNS = 'http://www.w3.org/2000/svg';
+  var judgeStartedAt = 0;
 
   var ALGO_COLORS = {
     'random-walk': '#8fa0bd',
@@ -133,13 +141,14 @@
     };
   }
 
-  function runComparator() {
+  function runComparator(afterCompare) {
     setErr('');
     var opts;
     try {
       opts = readControls();
     } catch (err) {
       setErr(err.message || String(err));
+      if (typeof afterCompare === 'function') { afterCompare(null, 0, err); }
       return;
     }
     compareBtn.disabled = true;
@@ -148,6 +157,9 @@
     labStatus.textContent = 'running comparator...';
     // Let the status paint before the (fast but nonzero) synchronous bench.
     setTimeout(function () {
+      var doneCmp = null;
+      var doneMs = 0;
+      var doneErr = null;
       try {
         var t0 = Date.now();
         var cmp = L.compareAlgorithms(opts);
@@ -175,17 +187,127 @@
           : 'exact ground state ' + cmp.exact.best.energy + ' over ' + cmp.exact.states + ' states';
         labStatus.textContent = 'compared ' + cmp.results.length + ' algorithms in ' +
           cmpMs + ' ms, ' + note;
+        doneCmp = cmp;
+        doneMs = cmpMs;
       } catch (err) {
         setErr('compare failed: ' + (err.message || err));
+        doneErr = err;
       } finally {
         compareBtn.disabled = false;
       }
+      if (typeof afterCompare === 'function') { afterCompare(doneCmp, doneMs, doneErr); }
     }, 30);
   }
 
   function fmt(v, d) {
     if (v === null || v === undefined) { return 'n/a'; }
     return Number(v).toFixed(d === undefined ? 2 : d);
+  }
+
+  // ---------------------------------------------------------------------
+  // one click judge proof
+  // ---------------------------------------------------------------------
+  function setJudgePending(text) {
+    judgeExact.textContent = text;
+    judgeHeuristic.textContent = text;
+    judgeStructure.textContent = text;
+    judgeMutation.textContent = text;
+    judgeVerdict.textContent = text;
+    judgeVerdict.className = 'pending';
+  }
+
+  function applyJudgeScenario() {
+    hpSeqInput.value = 'HPPHPHPHPHH';
+    hpPresetSel.value = 'HPPHPHPHPHH:2';
+    dimSel.value = '2';
+    seedInput.value = '42';
+    samplesInput.value = '250';
+    mcStepsInput.value = '3000';
+    tempInput.value = '0.8';
+    saSweepsInput.value = '80';
+    t0Input.value = '1.5';
+    t1Input.value = '0.05';
+  }
+
+  function finishJudgeDemo(cmp, cmpMs, err) {
+    judgeDemoBtn.disabled = false;
+    if (err || !cmp) {
+      judgeStatus.textContent = 'demo did not complete';
+      judgeVerdict.textContent = 'FAIL: ' + (err && err.message ? err.message : 'comparator returned no result');
+      judgeVerdict.className = 'fail';
+      return;
+    }
+    try {
+      runMutationScan();
+      var selected = cmp.results[labState.selected];
+      if (window.foldlStage && selected) {
+        window.foldlStage.showLatticeFold(
+          selected.best.coords.map(function (c) { return c.slice(); }),
+          L.hpToAa(cmp.sequence),
+          selected.best.energy
+        );
+      }
+
+      var bestHeuristic = null;
+      var allValid = true;
+      var exactBoundsAll = !!(cmp.exact && !cmp.exact.truncated);
+      for (var i = 0; i < cmp.results.length; i++) {
+        var r = cmp.results[i];
+        if (!L.isValidSaw(r.best.coords, cmp.dim)) { allValid = false; }
+        if (!r.exact && (!bestHeuristic || r.best.energy < bestHeuristic.best.energy)) {
+          bestHeuristic = r;
+        }
+        if (cmp.exact && r.best.energy < cmp.exact.best.energy) { exactBoundsAll = false; }
+      }
+      var scan = labState.mutationScan;
+      var scanOk = !!(scan && cmp.exact && scan.e0 === cmp.exact.best.energy &&
+        scan.perResidue.length === cmp.sequence.length);
+      var pass = !!(allValid && exactBoundsAll && scanOk && bestHeuristic);
+      var totalMs = Date.now() - judgeStartedAt;
+
+      judgeStatus.textContent = 'finished in ' + totalMs + ' ms (' + cmpMs +
+        ' ms comparator), seed ' + cmp.seed + ', sequence ' + cmp.sequence;
+      judgeExact.textContent = cmp.exact
+        ? 'E ' + cmp.exact.best.energy + ' over ' + cmp.exact.states + ' enumerated states'
+        : 'not available';
+      judgeHeuristic.textContent = bestHeuristic
+        ? bestHeuristic.label + ' E ' + bestHeuristic.best.energy +
+          ', optimality gap +' + bestHeuristic.optimalityGap
+        : 'not available';
+      judgeStructure.textContent = cmp.exact
+        ? cmp.exact.metrics.contactCount + ' non bonded contacts, ' +
+          cmp.exact.metrics.hhContacts + ' H-H contacts, R_g ' + fmt(cmp.exact.metrics.rg) +
+          ', valid ' + cmp.dim + 'D chain'
+        : 'not available';
+      if (scan && scan.worst) {
+        judgeMutation.textContent = scan.destabilizing + ' destabilizing, ' + scan.stabilizing +
+          ' stabilizing, worst residue ' + (scan.worst.index + 1) + ' ' + scan.worst.from +
+          ' to ' + scan.worst.to + ' deltaE +' + scan.worst.dE;
+      } else {
+        judgeMutation.textContent = 'not available';
+      }
+      judgeVerdict.textContent = pass
+        ? 'PASS: exact ground truth bounds all four heuristics and every best fold is a valid self avoiding chain'
+        : 'CHECK: one or more computed proof invariants did not pass';
+      judgeVerdict.className = pass ? 'pass' : 'fail';
+    } catch (demoErr) {
+      judgeStatus.textContent = 'demo completed with a proof card error';
+      judgeVerdict.textContent = 'FAIL: ' + (demoErr.message || demoErr);
+      judgeVerdict.className = 'fail';
+    }
+  }
+
+  function runJudgeDemo() {
+    if (compareBtn.disabled) {
+      judgeStatus.textContent = 'comparator is already running; wait for the current run';
+      return;
+    }
+    judgeStartedAt = Date.now();
+    judgeDemoBtn.disabled = true;
+    applyJudgeScenario();
+    judgeStatus.textContent = 'running four seeded heuristics, exact enumeration, mutation scan and audit pipeline';
+    setJudgePending('computing');
+    runComparator(finishJudgeDemo);
   }
 
   function renderTable() {
@@ -659,7 +781,8 @@
     return true;
   }
 
-  compareBtn.addEventListener('click', runComparator);
+  compareBtn.addEventListener('click', function () { runComparator(); });
+  judgeDemoBtn.addEventListener('click', runJudgeDemo);
   mutBtn.addEventListener('click', runMutationScan);
   funnelAxisSel.addEventListener('change', renderFunnel);
   auditJsonBtn.addEventListener('click', function () {

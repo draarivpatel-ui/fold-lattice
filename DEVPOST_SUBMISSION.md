@@ -9,14 +9,13 @@ fold-lattice makes protein folding search visible: it combines replica-exchange 
 - Live Demo: [https://aariv.xyz/fold-lattice/](https://aariv.xyz/fold-lattice/)
 - Repository: [https://github.com/draarivpatel-ui/fold-lattice](https://github.com/draarivpatel-ui/fold-lattice)
 
-## 60-second judge demo script
+## 30-second judge demo script
 
-1. **0:00-0:10** Open the live workbench. The sequence box contains the mixed 24mer `GAGSLYQGSSLAQSGFLSSHHSGF`; keep **Miyazawa Jernigan 1996**, **replicas** at 6 and **sweeps** at 300, then click **Fold**.
-2. **0:10-0:22** Watch the folding progress bar and status. When the run finishes, point to energy, contacts, radius of gyration, exchanges, acceptance and sweeps done; drag the **3D conformation** canvas and click a bead or residue ribbon entry to inspect residue details.
-3. **0:22-0:30** Show the **Best energy trace** and **Ramachandran map**, then click **Export PDB** to demonstrate that the lattice fold can leave the browser as standard structural data.
-4. **0:30-0:42** Scroll to **HP folding comparator**, choose the **2D 11mer HPPHPHPHPHH** preset and click **Compare algorithms**. The table compares random SAW sampling, greedy local pivot, fixed-temperature Metropolis Monte Carlo, simulated annealing and exact exhaustive enumeration.
-5. **0:42-0:52** Select a result row, inspect the **Folding funnel landscape** and **Residue contact map**, then click **Scan H to P and P to H** in **Mutation stress scan**.
-6. **0:52-1:00** In **Audit export and self tests**, click **Verify checksum**, **Tamper check** and **Run self-tests**. Point to the JSON, CSV, Markdown and **Bookmark URL** controls for reproducible reporting.
+1. **0:00-0:05** Open the live workbench and click the 1-click **Run 30s Judge Demo** button above the fold. It configures the 2D 11mer `HPPHPHPHPHH` showcase, drives the real HP comparator, renders the winning fold on the 3D stage and fills the live proof card.
+2. **0:05-0:12** Read the live proof card: exact enumerated ground-state energy and state count, best heuristic energy and optimality gap, contact count, radius of gyration, mutation stress summary and the computed PASS or CHECK verdict.
+3. **0:12-0:20** Scroll to the updated **HP folding comparator** table, **Folding funnel landscape** and **Residue contact map**. Click a table row or contact cell to show that the judge demo populated the same interactive engine state.
+4. **0:20-0:27** In **Mutation stress scan**, point out the per-residue H to P and P to H deltas already computed by the demo, then inspect the checksummed audit preview.
+5. **0:27-0:30** Click **Verify checksum** or **Tamper check** in **Audit export and self tests** to close the reproducibility loop; JSON, CSV, Markdown and **Bookmark URL** exports remain available for a deeper review.
 
 ## Inspiration
 
