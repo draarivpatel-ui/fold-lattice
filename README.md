@@ -4,6 +4,10 @@ A zero dependency toolkit for coarse grained protein folding, replica-exchange
 Monte Carlo, Ramachandran analysis and PDB export. Pure JavaScript, runs in
 Node.js and in the browser with no packages to install.
 
+**Live workbench:** [https://aariv.xyz/fold-lattice/](https://aariv.xyz/fold-lattice/)
+
+**Devpost submission:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 Version 2 adds the HP workbench: a Dill-model algorithm comparator on 2D
 square and 3D cubic lattices, exact ground state enumeration for short
 chains, a folding funnel landscape, mutation stress scans, an LxL residue
